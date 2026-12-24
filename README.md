@@ -66,7 +66,8 @@ D:\maven\apache-maven-3.9.16\bin\mvn.cmd spring-boot:run "-Dspring-boot.run.prof
 
 ## 接口与测试验证
 
-- **后端自动化集成测试**：`cd backend && D:\maven\apache-maven-3.9.16\bin\mvn.cmd test`
+- **在线 API 文档（Knife4j / OpenAPI 3）**：后端启动后访问 `http://localhost:8080/doc.html`
+- **后端自动化测试**：`cd backend && mvn test`
 - **IDEA HTTP Client**：在 IntelliJ IDEA 中打开 `backend/http/api-tests.http` 一键逐条发送 CRUD 与全链路请求
-- **前端单元测试**：`cd frontend && npm test`
-- **前后端全栈浏览器测试**：启动后端（8080）与 `npm run preview`（4173）后，在 `frontend/` 执行 `npm run test:browser`
+- **前端单元测试与浏览器回归测试**：`cd frontend && npm test` 与 `npm run test:browser`
+- **团队协作规范**：基于 `main` 主干拉取 `feat/*` 功能分支开发，通过 GitHub Pull Request 代码评审并解决合并冲突后合入主干
