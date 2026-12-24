@@ -1,0 +1,22 @@
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Backend build & logs
+target/
+backend/target/
+logs/
+*.log
+
+# Frontend dependencies & build
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+
+# Local tunnel helper scripts (not part of source code)
+start-tunnel.ps1
+启动公网访问.bat

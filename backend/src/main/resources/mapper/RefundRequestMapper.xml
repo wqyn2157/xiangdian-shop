@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xiangdian.shop.mapper.RefundRequestMapper">
+
+    <select id="selectRefundDetails" resultType="com.xiangdian.shop.dto.RefundVO">
+        SELECT r.id,
+               r.refund_no,
+               r.order_id,
+               o.order_no,
+               o.status AS order_status,
+               r.user_id,
+               u.nickname,
+               r.amount_fen,
+               r.reason,
+               r.status,
+               r.merchant_remark,
+               r.created_at,
+               r.handled_at
+        FROM refund_requests r
+        INNER JOIN orders o ON o.id = r.order_id
+        INNER JOIN users u ON u.id = r.user_id
+        <where>
+            <if test="status != null and status != ''">
+                AND r.status = #{status}
+            </if>
+            <if test="userId != null">
+                AND r.user_id = #{userId}
+            </if>
+            <if test="orderId != null">
+                AND r.order_id = #{orderId}
+            </if>
+        </where>
+        ORDER BY r.created_at DESC, r.id DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xiangdian.shop.mapper.ProductMapper">
+
+    <select id="selectProductPage" resultType="com.xiangdian.shop.dto.ProductVO">
+        SELECT p.id,
+               p.category_id,
+               c.name AS category_name,
+               p.name,
+               p.description,
+               p.price_fen,
+               p.old_price_fen,
+               p.emoji,
+               p.art_color,
+               p.stock,
+               p.sales_count,
+               p.status,
+               p.created_at
+        FROM products p
+        INNER JOIN categories c ON p.category_id = c.id
+        <where>
+            <if test="status != null and status != ''">
+                AND p.status = #{status}
+            </if>
+            <if test="categoryId != null">
+                AND p.category_id = #{categoryId}
+            </if>
+            <if test="categoryName != null and categoryName != '' and categoryName != '全部'">
+                AND c.name = #{categoryName}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND p.name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="minPriceFen != null">
+                AND p.price_fen &gt;= #{minPriceFen}
+            </if>
+            <if test="maxPriceFen != null">
+                AND p.price_fen &lt;= #{maxPriceFen}
+            </if>
+        </where>
+        <choose>
+            <when test="sort == 'sales_desc'">
+                ORDER BY p.sales_count DESC, p.id ASC
+            </when>
+            <when test="sort == 'price_asc'">
+                ORDER BY p.price_fen ASC, p.id ASC
+            </when>
+            <when test="sort == 'price_desc'">
+                ORDER BY p.price_fen DESC, p.id ASC
+            </when>
+            <otherwise>
+                ORDER BY p.id ASC
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="selectProductDetail" resultType="com.xiangdian.shop.dto.ProductVO">
+        SELECT p.id,
+               p.category_id,
+               c.name AS category_name,
+               p.name,
+               p.description,
+               p.price_fen,
+               p.old_price_fen,
+               p.emoji,
+               p.art_color,
+               p.stock,
+               p.sales_count,
+               p.status,
+               p.created_at
+        FROM products p
+        INNER JOIN categories c ON p.category_id = c.id
+        WHERE p.id = #{id}
+    </select>
+
+    <update id="deductStock">
+        UPDATE products
+        SET stock = stock - #{qty},
+            sales_count = sales_count + #{qty},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND status = 'ON_SALE'
+          AND stock >= #{qty}
+    </update>
+
+    <update id="restoreStock">
+        UPDATE products
+        SET stock = stock + #{qty},
+            sales_count = CASE WHEN sales_count >= #{qty} THEN sales_count - #{qty} ELSE 0 END,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+</mapper>

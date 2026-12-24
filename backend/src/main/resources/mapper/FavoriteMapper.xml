@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xiangdian.shop.mapper.FavoriteMapper">
+
+    <select id="selectFavoriteProducts" resultType="com.xiangdian.shop.dto.ProductVO">
+        SELECT p.id,
+               p.category_id,
+               c.name AS category_name,
+               p.name,
+               p.description,
+               p.price_fen,
+               p.old_price_fen,
+               p.emoji,
+               p.art_color,
+               p.stock,
+               p.sales_count,
+               p.status,
+               f.created_at
+        FROM favorites f
+        INNER JOIN products p ON p.id = f.product_id
+        INNER JOIN categories c ON c.id = p.category_id
+        WHERE f.user_id = #{userId}
+        ORDER BY f.created_at DESC, f.id DESC
+    </select>
+
+</mapper>

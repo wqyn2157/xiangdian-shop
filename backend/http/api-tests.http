@@ -1,0 +1,81 @@
+### 环境变量
+@baseUrl = http://127.0.0.1:8080/api/v1
+
+### 0. 健康检查与登录获取 Token
+GET {{baseUrl}}/health
+
+### 0.1 买家登录（shiguang_demo / 123456）
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "account": "shiguang_demo",
+  "password": "123456"
+}
+
+> {% client.global.set("buyerToken", response.body.data.token); %}
+
+### 0.2 商家登录（merchant_chen / 123456）
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "account": "merchant_chen",
+  "password": "123456"
+}
+
+> {% client.global.set("merchantToken", response.body.data.token); %}
+
+### 0.3 权限测试：买家访问商家工作台（应返回 403）
+GET {{baseUrl}}/admin/overview
+Authorization: Bearer {{buyerToken}}
+
+### 0.4 商家查看经营看板（应返回 200）
+GET {{baseUrl}}/admin/overview
+Authorization: Bearer {{merchantToken}}
+
+### 1. 商品查询与排序（公开）
+### 1.1 按销量降序查询在售商品
+GET {{baseUrl}}/products?sort=sales_desc&page=1&pageSize=10
+
+### 1.2 按价格升序查询在售商品
+GET {{baseUrl}}/products?sort=price_asc&page=1&pageSize=10
+
+### 2. 收货地址簿 CRUD（买家）
+GET {{baseUrl}}/addresses
+Authorization: Bearer {{buyerToken}}
+
+### 2.1 新增收货地址
+POST {{baseUrl}}/addresses
+Authorization: Bearer {{buyerToken}}
+Content-Type: application/json
+
+{
+  "recipient": "拾光会员",
+  "phone": "13800000001",
+  "address": "河南省濮阳市华龙区人民路 66 号",
+  "tag": "学校",
+  "isDefault": false
+}
+
+> {% client.global.set("newAddrId", response.body.data.id); %}
+
+### 2.2 删除刚建的地址
+DELETE {{baseUrl}}/addresses/{{newAddrId}}
+Authorization: Bearer {{buyerToken}}
+
+### 3. 商品收藏（买家）
+POST {{baseUrl}}/favorites/2
+Authorization: Bearer {{buyerToken}}
+
+### 3.1 查看我的收藏列表
+GET {{baseUrl}}/favorites
+Authorization: Bearer {{buyerToken}}
+
+### 3.2 取消收藏
+DELETE {{baseUrl}}/favorites/2
+Authorization: Bearer {{buyerToken}}
+
+### 4. 售后退款闭环（商家查看待审核售后单）
+GET {{baseUrl}}/admin/refunds?status=PENDING
+Authorization: Bearer {{merchantToken}}
